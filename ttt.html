@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TV Garden IPTV</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a1a;
+            color: white;
+            overflow: hidden;
+            height: 100vh;
+        }
+        
+        .app-container {
+            display: flex;
+            height: 100vh;
+            background: #1a1a1a;
+        }
+        
+        /* الشريط الجانبي */
+        .sidebar {
+            width: 300px;
+            background: #2d2d2d;
+            display: flex;
+            flex-direction: column;
+            border-left: 3px solid #4CAF50;
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            background: #3d3d3d;
+            text-align: center;
+            border-bottom: 2px solid #4CAF50;
+        }
+        
+        .sidebar-header h1 {
+            color: #4CAF50;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .categories {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 0;
+        }
+        
+        .category-item {
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-right: 3px solid transparent;
+        }
+        
+        .category-item:hover {
+            background: #3d3d3d;
+        }
+        
+        .category-item.active {
+            background: #4CAF50;
+            border-right-color: #fff;
+        }
+        
+        .category-item i {
+            margin-left: 10px;
+        }
+        
+        /* المحتوى الرئيسي */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* شريط البحث */
+        .search-bar {
+            padding: 15px;
+            background: #2d2d2d;
+            border-bottom: 1px solid #444;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 12px;
+            background: #1a1a1a;
+            border: 1px solid #444;
+            border-radius: 5px;
+            color: white;
+            font-size: 16px;
+        }
+        
+        /* شبكة القنوات */
+        .channels-grid {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .channel-card {
+            background: #2d2d2d;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            position: relative;
+        }
+        
+        .channel-card:hover {
+            transform: translateY(-5px);
+            border-color: #4CAF50;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .channel-card.selected {
+            border-color: #4CAF50;
+            background: #3d3d3d;
+        }
+        
+        .channel-logo {
+            width: 60px;
+            height: 60px;
+            background: #4CAF50;
+            border-radius: 50%;
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+        }
+        
+        .channel-name {
+            font-size: 14px;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .channel-category {
+            font-size: 12px;
+            color: #888;
+        }
+        
+        .favorite-btn {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: none;
+            border: none;
+            color: #888;
+            cursor: pointer;
+            font-size: 18px;
+            transition: color 0.3s;
+        }
+        
+        .favorite-btn.active {
+            color: #ffeb3b;
+        }
+        
+        /* مشغل الفيديو */
+        .video-player {
+            flex: 1;
+            background: #000;
+            display: none;
+            position: relative;
+        }
+        
+        .video-container {
+            width: 100%;
+            height: 100%;
+            background: #000;
+        }
+        
+        .player-controls {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.8);
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .control-btn {
+            padding: 10px 20px;
+            background: #4CAF50;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .control-btn:hover {
+            background: #45a049;
+        }
+        
+        /* شريط الحالة */
+        .status-bar {
+            padding: 10px 20px;
+            background: #2d2d2d;
+            border-top: 1px solid #444;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+        }
+        
+        .now-playing {
+            color: #4CAF50;
+        }
+        
+        /* تأثيرات التحميل */
+        .loading {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #4CAF50;
+            font-size: 18px;
+        }
+        
+        /* شريط التقدم */
+        .progress-bar {
+            width: 100%;
+            height: 3px;
+            background: #444;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+        
+        .progress {
+            height: 100%;
+            background: #4CAF50;
+            width: 0%;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- الشريط الجانبي -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h1>📺 TV GARDEN</h1>
+                <p>IPTV Player</p>
+            </div>
+            
+            <div class="categories">
+                <div class="category-item active" data-category="all">
+                    <i>📡</i> جميع القنوات
+                </div>
+                <div class="category-item" data-category="news">
+                    <i>📰</i> الأخبار
+                </div>
+                <div class="category-item" data-category="sports">
+                    <i>⚽</i> الرياضة
+                </div>
+                <div class="category-item" data-category="entertainment">
+                    <i>🎬</i> الترفيه
+                </div>
+                <div class="category-item" data-category="movies">
+                    <i>🎭</i> الأفلام
+                </div>
+                <div class="category-item" data-category="kids">
+                    <i>🧸</i> الأطفال
+                </div>
+                <div class="category-item" data-category="music">
+                    <i>🎵</i> الموسيقى
+                </div>
+                <div class="category-item" data-category="favorites">
+                    <i>⭐</i> المفضلة
+                </div>
+            </div>
+        </div>
+        
+        <!-- المحتوى الرئيسي -->
+        <div class="main-content">
+            <!-- شريط البحث -->
+            <div class="search-bar">
+                <input type="text" class="search-input" placeholder="🔍 ابحث عن قناة...">
+            </div>
+            
+            <!-- شبكة القنوات -->
+            <div class="channels-grid" id="channelsGrid">
+                <!-- سيتم ملؤها بالجافاسكريبت -->
+            </div>
+            
+            <!-- مشغل الفيديو -->
+            <div class="video-player" id="videoPlayer">
+                <div class="progress-bar">
+                    <div class="progress" id="progress"></div>
+                </div>
+                <div class="video-container" id="videoContainer">
+                    <!-- سيتم إضافة الفيديو هنا -->
+                </div>
+                <div class="player-controls">
+                    <button class="control-btn" onclick="playPause()">▶️ تشغيل/إيقاف</button>
+                    <button class="control-btn" onclick="stopVideo()">⏹️ إيقاف</button>
+                    <button class="control-btn" onclick="toggleFullscreen()">⛶ ملء الشاشة</button>
+                    <button class="control-btn" onclick="closeVideo()">❌ إغلاق</button>
+                </div>
+            </div>
+            
+            <!-- شاشة التحميل -->
+            <div class="loading" id="loading">جاري التحميل...</div>
+        </div>
+    </div>
+    
+    <!-- شريط الحالة -->
+    <div class="status-bar">
+        <div class="now-playing" id="nowPlaying">لم يتم اختيار قناة</div>
+        <div>TV Garden IPTV v1.0</div>
+    </div>
+
+    <script>
+        // بيانات القنوات
+        const channels = [
+            { id: 1, name: "الجزيرة", category: "news", logo: "📺", favorite: false, url: "https://www.aljazeera.net/live" },
+            { id: 2, name: "بي بي سي عربي", category: "news", logo: "🌍", favorite: false, url: "https://www.bbc.com/arabic" },
+            { id: 3, name: "سي إن إن", category: "news", logo: "📡", favorite: false, url: "https://edition.cnn.com" },
+            { id: 4, name: "فرانس 24", category: "news", logo: "🇫🇷", favorite: false, url: "https://www.france24.com/ar/" },
+            { id: 5, name: "بي إن سبورت", category: "sports", logo: "⚽", favorite: false, url: "https://beinsports.com" },
+            { id: 6, name: "الكأس", category: "sports", logo: "🏆", favorite: false, url: "#" },
+            { id: 7, name: "إم بي سي", category: "entertainment", logo: "🎬", favorite: false, url: "https://www.mbc.net" },
+            { id: 8, name: "روتانا", category: "entertainment", logo: "🎭", favorite: false, url: "https://rotana.net" },
+            { id: 9, name: "أم بي سي دراما", category: "movies", logo: "🎞️", favorite: false, url: "#" },
+            { id: 10, name: "أفلام أكشن", category: "movies", logo: "💥", favorite: false, url: "#" },
+            { id: 11, name: "سبيس تون", category: "kids", logo: "🧸", favorite: false, url: "https://spacetoon.com" },
+            { id: 12, name: "ماجد", category: "kids", logo: "🦸", favorite: false, url: "#" },
+            { id: 13, name: "ميوزك ناو", category: "music", logo: "🎵", favorite: false, url: "#" },
+            { id: 14, name: "راديو", category: "music", logo: "🎶", favorite: false, url: "#" },
+            { id: 15, name: "الشرق", category: "news", logo: "📰", favorite: false, url: "#" },
+            { id: 16, name: "العربية", category: "news", logo: "🌐", favorite: false, url: "https://www.alarabiya.net" }
+        ];
+
+        let currentCategory = 'all';
+        let currentChannel = null;
+        let favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+
+        // تهيئة التطبيق
+        function initApp() {
+            renderChannels();
+            setupEventListeners();
+            loadFavorites();
+        }
+
+        // عرض القنوات
+        function renderChannels() {
+            const grid = document.getElementById('channelsGrid');
+            grid.innerHTML = '';
+
+            let filteredChannels = channels;
+            
+            if (currentCategory === 'favorites') {
+                filteredChannels = channels.filter(channel => favorites.includes(channel.id));
+            } else if (currentCategory !== 'all') {
+                filteredChannels = channels.filter(channel => channel.category === currentCategory);
+            }
+
+            filteredChannels.forEach(channel => {
+                const isFavorite = favorites.includes(channel.id);
+                const channelCard = `
+                    <div class="channel-card" onclick="playChannel(${channel.id})">
+                        <button class="favorite-btn ${isFavorite ? 'active' : ''}" onclick="toggleFavorite(event, ${channel.id})">
+                            ${isFavorite ? '★' : '☆'}
+                        </button>
+                        <div class="channel-logo">${channel.logo}</div>
+                        <div class="channel-name">${channel.name}</div>
+                        <div class="channel-category">${getCategoryName(channel.category)}</div>
+                    </div>
+                `;
+                grid.innerHTML += channelCard;
+            });
+        }
+
+        // تشغيل القناة
+        function playChannel(channelId) {
+            const channel = channels.find(c => c.id === channelId);
+            if (!channel) return;
+
+            currentChannel = channel;
+            document.getElementById('nowPlaying').textContent = `جاري التشغيل: ${channel.name}`;
+            
+            // إظهار مشغل الفيديو
+            document.getElementById('videoPlayer').style.display = 'block';
+            document.getElementById('channelsGrid').style.display = 'none';
+            
+            // محاكاة التحميل
+            showLoading();
+            simulateLoading();
+        }
+
+        // إظهار التحميل
+        function showLoading() {
+            const loading = document.getElementById('loading');
+            loading.style.display = 'block';
+            
+            let progress = 0;
+            const progressBar = document.getElementById('progress');
+            const interval = setInterval(() => {
+                progress += Math.random() * 10;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    loading.style.display = 'none';
+                }
+                progressBar.style.width = progress + '%';
+            }, 200);
+        }
+
+        // محاكاة التحميل
+        function simulateLoading() {
+            setTimeout(() => {
+                document.getElementById('loading').style.display = 'none';
+                // في التطبيق الحقيقي، هنا سيتم تحميل الفيديو
+                document.getElementById('videoContainer').innerHTML = `
+                    <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#000;color:#4CAF50;font-size:24px;">
+                        🎬 جاري تشغيل: ${currentChannel.name}
+                    </div>
+                `;
+            }, 3000);
+        }
+
+        // التحكم بالفيديو
+        function playPause() {
+            alert('تشغيل/إيقاف مؤقت - في التطبيق الحقيقي سيتحكم بالفيديو');
+        }
+
+        function stopVideo() {
+            document.getElementById('videoPlayer').style.display = 'none';
+            document.getElementById('channelsGrid').style.display = 'grid';
+            document.getElementById('nowPlaying').textContent = 'لم يتم اختيار قناة';
+        }
+
+        function toggleFullscreen() {
+            alert('ملء الشاشة - في التطبيق الحقيقي سيدخل وضع الملء الشاشة');
+        }
+
+        function closeVideo() {
+            stopVideo();
+        }
+
+        // إدارة المفضلة
+        function toggleFavorite(event, channelId) {
+            event.stopPropagation();
+            
+            const index = favorites.indexOf(channelId);
+            if (index > -1) {
+                favorites.splice(index, 1);
+            } else {
+                favorites.push(channelId);
+            }
+            
+            localStorage.setItem('favorites', JSON.stringify(favorites));
+            renderChannels();
+        }
+
+        function loadFavorites() {
+            favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+        }
+
+        // تغيير الفئة
+        function setupEventListeners() {
+            // الفئات
+            document.querySelectorAll('.category-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    document.querySelectorAll('.category-item').forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                    currentCategory = this.dataset.category;
+                    renderChannels();
+                });
+            });
+
+            // البحث
+            document.querySelector('.search-input').addEventListener('input', function(e) {
+                const searchTerm = e.target.value.toLowerCase();
+                const allCards = document.querySelectorAll('.channel-card');
+                
+                allCards.forEach(card => {
+                    const channelName = card.querySelector('.channel-name').textContent.toLowerCase();
+                    if (channelName.includes(searchTerm)) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+
+            // اختصارات لوحة المفاتيح (محاكاة الريموت)
+            document.addEventListener('keydown', function(e) {
+                switch(e.key) {
+                    case 'ArrowUp':
+                    case 'ArrowDown':
+                    case 'ArrowLeft':
+                    case 'ArrowRight':
+                        e.preventDefault();
+                        // محاكاة التنقل بين القنوات
+                        break;
+                    case 'Enter':
+                        // محاكاة الضغط على زر التشغيل
+                        break;
+                    case 'Escape':
+                        closeVideo();
+                        break;
+                }
+            });
+        }
+
+        // أسماء الفئات
+        function getCategoryName(category) {
+            const categories = {
+                'all': 'جميع القنوات',
+                'news': 'الأخبار',
+                'sports': 'الرياضة',
+                'entertainment': 'الترفيه',
+                'movies': 'الأفلام',
+                'kids': 'الأطفال',
+                'music': 'الموسيقى',
+                'favorites': 'المفضلة'
+            };
+            return categories[category] || category;
+        }
+
+        // بدء التطبيق
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
